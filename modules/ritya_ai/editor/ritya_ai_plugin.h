@@ -54,7 +54,7 @@ class RityaAIPlugin : public EditorPlugin {
 	void _clear_dock();
 
 protected:
-	void _notification(int p_what) override;
+	void _notification(int p_what);
 
 public:
 	RityaAIPlugin();
