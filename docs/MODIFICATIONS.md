@@ -44,7 +44,7 @@ No engine source files were modified in Phase 1. `LICENSE.txt`, `COPYRIGHT.txt`,
 | `.github/workflows/ritya-gdscript.yml` | A | Headless GDScript UI tests |
 | `.github/workflows/ritya-linux.yml` | A | Linux editor build + native plugin smoke test |
 | `.github/workflows/runner.yml` | M | Upstream aggregator runs static checks and the Android ARM64 editor build only |
-| `.github/workflows/android_builds.yml` | M | Android matrix restricted to the ARM64 editor; publishes the `android-editor` artifact |
+| `.github/workflows/android_builds.yml` | M | Android matrix restricted to the ARM64 editor; caches the debug keystore for stable APK signatures; publishes the `android-editor` artifact |
 
 The AI controls are disabled placeholders in Phase 2. No provider, network, file-writing, or asset-generation code exists yet.
 

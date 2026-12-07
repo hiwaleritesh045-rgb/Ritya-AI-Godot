@@ -1,6 +1,6 @@
 # Phase 2 Report — Module, UI Shell, Branding
 
-Status: implementation complete; dock layout reworked for phone widths. Linux compile/smoke test and the Android artifact rebuild are pending CI.
+Status: implementation complete; dock layout reworked for phone widths and verified by CI (Linux editor smoke test and Android ARM64 build). On-device check of the new APK is pending.
 Base: Godot `4.7.2-stable` (`ed1daf0f`), branch `ritya-ai-studio`.
 
 ---
@@ -88,11 +88,15 @@ The C++ module cannot be compiled on the current device (no Clang/NDK). CI is th
 
 Smoke test also fails on `SCRIPT ERROR`, bundle load failures, or plugin fallback messages.
 
+Last verified: run [`47767413853`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47767413853) on commit `8a9a0d7` — static checks, Linux editor build, and Android ARM64 editor all succeeded.
+
 ---
 
 ## 4. Android editor artifact
 
-The fork's upstream workflow now builds only the Android ARM64 editor. The APK is published as the `android-editor` artifact of the Android Builds run (with separate Horizon OS and PICO variants). An earlier Phase 2 artifact installed and launched on the test phone (landscape, roughly 2460×1080); the responsive dock rebuild must be verified on-device before Phase 3 starts.
+The fork's upstream workflow now builds only the Android ARM64 editor. The APK is published as the `android-editor` artifact of the Android Builds run (with separate Horizon OS and PICO variants). The verified build from run `47767413853` (commit `8a9a0d7`) contains `android_editor-android-debug.apk`, 179,465,453 bytes. An earlier Phase 2 artifact installed and launched on the test phone (landscape, roughly 2460×1080); the responsive dock rebuild must be verified on-device before Phase 3 starts.
+
+Each CI run previously generated a fresh Android debug keystore, so APKs from different runs had different signers and could not update each other. The Android workflow now caches `~/.android/debug.keystore`; after the first cached-key build, all later builds keep the same debug signature.
 
 ---
 
@@ -100,7 +104,7 @@ The fork's upstream workflow now builds only the Android ARM64 editor. The APK i
 
 - Native plugin + embedded bundle is validated only after the CI Linux build succeeds.
 - The dock layout is verified headlessly at 280/360/480 px; no screenshot from a running native editor is stored in the repository.
-- The responsive dock fix still needs a fresh Android artifact and an on-device pass.
+- The responsive dock fix is built into the new Android artifact; the on-device pass is still pending.
 - No provider settings persist yet; fields are disabled placeholders.
 - Editor splash is 1024×576; very small windows may clip it (Godot disables splash stretching).
 

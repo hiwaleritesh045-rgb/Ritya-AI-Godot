@@ -44,6 +44,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Gradle creates ~/.android/debug.keystore on first use. Without this cache
+      # every CI run gets a new debug key, so APKs cannot update each other.
+      - name: Cache Android debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: ritya-android-debug-keystore-v1
+
       - name: Restore Godot build cache
         uses: ./.github/actions/godot-cache-restore
         with:
