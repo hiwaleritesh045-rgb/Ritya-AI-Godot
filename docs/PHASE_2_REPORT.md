@@ -1,6 +1,6 @@
 # Phase 2 Report — Module, UI Shell, Branding
 
-Status: implementation complete; dock layout reworked for phone widths and verified by CI (Linux editor smoke test and Android ARM64 build). On-device check of the new APK is pending.
+Status: implementation complete; dock layout reworked for phone widths and verified by CI (Linux editor smoke test and Android ARM64 build). On-device check of the new APK is pending; the signed APK and install steps are in §4.
 Base: Godot `4.7.2-stable` (`ed1daf0f`), branch `ritya-ai-studio`.
 
 ---
@@ -88,15 +88,48 @@ The C++ module cannot be compiled on the current device (no Clang/NDK). CI is th
 
 Smoke test also fails on `SCRIPT ERROR`, bundle load failures, or plugin fallback messages.
 
-Last verified: run [`47767413853`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47767413853) on commit `8a9a0d7` — static checks, Linux editor build, and Android ARM64 editor all succeeded.
+Last verified: run [`47772994200`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47772994200) on commit `bb21ac5` — static checks and the Android ARM64 editor succeeded. A workflow-dispatch build, run [`47787316486`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47787316486), then restored the cached debug keystore and reproduced the same signer. The Linux editor build last passed in run [`47767413853`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47767413853) on commit `8a9a0d7`; changes since then are limited to the Android signing workflow and documentation.
 
 ---
 
 ## 4. Android editor artifact
 
-The fork's upstream workflow now builds only the Android ARM64 editor. The APK is published as the `android-editor` artifact of the Android Builds run (with separate Horizon OS and PICO variants). The verified build from run `47767413853` (commit `8a9a0d7`) contains `android_editor-android-debug.apk`, 179,465,453 bytes. An earlier Phase 2 artifact installed and launched on the test phone (landscape, roughly 2460×1080); the responsive dock rebuild must be verified on-device before Phase 3 starts.
+The fork's upstream workflow now builds only the Android ARM64 editor. The APK is published as the `android-editor` artifact of the Android Builds run (with separate Horizon OS and PICO variants).
 
-Each CI run previously generated a fresh Android debug keystore, so APKs from different runs had different signers and could not update each other. The Android workflow now sets `ANDROID_USER_HOME` to a workspace directory and caches that `debug.keystore`; after the first cached-key build, all later builds keep the same debug signature.
+Verified build — run [`47772994200`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47772994200), commit `bb21ac5`:
+
+| Property | Value |
+|---|---|
+| File | `android_editor_builds/android_editor-android-debug.apk` |
+| Size | 179,465,453 bytes (171.2 MiB) |
+| SHA-256 | `1469a602bfc047be4936feca3e588fdf0f58585f853c84793bf4fab81925aff6` |
+| Package | `org.godotengine.editor.v4.debug` |
+| Version | `40702500` / `4.7.2.stable` |
+| SDK | min 24, target 36 |
+| ABI | `arm64-v8a` |
+| Signature | APK Signature Scheme v2; signer certificate SHA-256 `6bf12e78c05ba563ec71a0a264454166006e79377269251078ccc0e2ddc3a091` |
+
+`apksigner verify` passes, `zipalign -c -v 4` passes, and the artifact zip has no CRC errors.
+
+Each CI job previously generated a fresh Android debug keystore, so APKs from different runs had different signers and could not update each other. The Android workflow now sets `ANDROID_USER_HOME` to `${{ github.workspace }}/.android` and caches `.android/debug.keystore` under `ritya-android-debug-keystore-v2`. Run `47772994200` created and saved that key (2,716 bytes). The follow-up dispatch, run [`47787316486`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47787316486), logged `Cache restored from key: ritya-android-debug-keystore-v2` and produced `android_editor-android-debug.apk` with SHA-256 `02380cb5e907dc80e83bb4baa54ff236d2e3ee225b14459428027ddf63759bd1`; its signer certificate is identical to run `47772994200`, proving the debug signature is stable across CI builds.
+
+### Installing on the phone
+
+The 42.39 MB APK previously copied to the phone is a truncated download, not a smaller valid build. The complete APK is 179,465,453 bytes. The 55.55 MB `.aab` is also incomplete, and an AAB is not directly installable.
+
+1. Download the `android-editor` artifact from run [`47787316486`](https://github.com/hiwaleritesh045-rgb/Ritya-AI-Godot/actions/runs/47787316486) or with `gh run download 47787316486 -n android-editor`, then unzip it.
+2. Check the APK before installing: `sha256sum android_editor-android-debug.apk` must print `02380cb5e907dc80e83bb4baa54ff236d2e3ee225b14459428027ddf63759bd1` (for this run), and the file size must be 179,465,453 bytes.
+3. **Back up projects saved inside the editor.** Earlier builds used different debug keys, so Android rejects an in-place update with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Uninstalling removes the app's private data.
+4. Remove the old install and install the complete APK:
+
+   ```
+   adb uninstall org.godotengine.editor.v4.debug
+   adb install android_editor-android-debug.apk
+   ```
+
+   Without `adb`, uninstall the old app in Android settings, then open the APK on the phone and allow installs from that source.
+
+The responsive dock rebuild must be verified on-device before Phase 3 starts.
 
 ---
 
@@ -105,6 +138,7 @@ Each CI run previously generated a fresh Android debug keystore, so APKs from di
 - Native plugin + embedded bundle is validated only after the CI Linux build succeeds.
 - The dock layout is verified headlessly at 280/360/480 px; no screenshot from a running native editor is stored in the repository.
 - The responsive dock fix is built into the new Android artifact; the on-device pass is still pending.
+- The first install of a cached-key APK requires uninstalling builds signed with earlier CI keys; app-private projects must be backed up first.
 - No provider settings persist yet; fields are disabled placeholders.
 - Editor splash is 1024×576; very small windows may clip it (Godot disables splash stretching).
 

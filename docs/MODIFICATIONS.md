@@ -66,6 +66,18 @@ Phone testing showed the fixed header and footer labels wrapping one character p
 
 ---
 
+## Phase 2.2 — Stable Android debug signing
+
+Earlier Android CI jobs generated a new debug keystore for every run, so APKs from different runs had different signers and could not update each other. The Android workflow now keeps the keystore in the workspace and caches it:
+
+| Path | Type | Change |
+|---|---|---|
+| `.github/workflows/android_builds.yml` | M | `ANDROID_USER_HOME` points at `${{ github.workspace }}/.android`; `actions/cache` stores `.android/debug.keystore` under `ritya-android-debug-keystore-v2` |
+
+Verified in runs `47772994200` (key created and cached) and `47787316486` (cache restored; identical signer certificate SHA-256 `6bf12e78c05ba563ec71a0a264454166006e79377269251078ccc0e2ddc3a091`). No application code or Godot core files changed.
+
+---
+
 ## Planned engine touch points
 
 These are the only core files expected to change; each will be logged with the exact diff when implemented.
