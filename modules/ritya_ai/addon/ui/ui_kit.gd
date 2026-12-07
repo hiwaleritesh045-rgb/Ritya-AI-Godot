@@ -14,6 +14,11 @@ const MUTED := Color(0.541, 0.627, 0.706)
 const WARN := Color(0.984, 0.749, 0.141)
 const OK := Color(0.204, 0.827, 0.600)
 
+## Single-line labels never shrink below this width; long text is ellipsized.
+const MIN_LABEL_WIDTH := 80.0
+## Wrapped paragraphs keep at least this width so words are never broken per character.
+const MIN_WRAP_WIDTH := 120.0
+
 
 static func stylebox(bg: Color, border: Color, radius: int = 8, border_width: int = 1, margin: int = 12) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
@@ -46,12 +51,31 @@ static func hbox(separation: int = 8) -> HBoxContainer:
 	return box
 
 
+static func hflow(separation: int = 6) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", separation)
+	flow.add_theme_constant_override("v_separation", separation)
+	return flow
+
+
 static func label(text: String, size: int = 13, color: Color = TEXT) -> Label:
 	var lbl := Label.new()
 	lbl.text = text
 	lbl.add_theme_font_size_override("font_size", size)
 	lbl.add_theme_color_override("font_color", color)
+	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	lbl.clip_text = true
+	lbl.custom_minimum_size.x = MIN_LABEL_WIDTH
+	return lbl
+
+
+static func paragraph(text: String, size: int = 12, color: Color = MUTED) -> Label:
+	var lbl := label(text, size, color)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	lbl.clip_text = false
+	lbl.custom_minimum_size.x = MIN_WRAP_WIDTH
 	return lbl
 
 
@@ -60,7 +84,7 @@ static func title(text: String, size: int = 16) -> Label:
 
 
 static func muted(text: String, size: int = 12) -> Label:
-	return label(text, size, MUTED)
+	return paragraph(text, size, MUTED)
 
 
 static func pill(text: String, color: Color = MUTED) -> PanelContainer:
@@ -80,7 +104,7 @@ static func pill(text: String, color: Color = MUTED) -> PanelContainer:
 static func button(text: String, primary: bool = false) -> Button:
 	var btn := Button.new()
 	btn.text = text
-	btn.custom_minimum_size = Vector2(0, 34)
+	btn.custom_minimum_size = Vector2(0, 44)
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if primary:
 		btn.add_theme_stylebox_override("normal", stylebox(ACCENT, ACCENT, 7, 0, 10))

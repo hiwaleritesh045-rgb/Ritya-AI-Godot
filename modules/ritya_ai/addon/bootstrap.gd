@@ -38,5 +38,6 @@ func _fallback(message: String) -> Control:
 	var label := Label.new()
 	label.text = message
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 120
 	box.add_child(label)
 	return box

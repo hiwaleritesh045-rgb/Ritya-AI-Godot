@@ -144,6 +144,7 @@ void RityaAIPlugin::_create_fallback_dock(const String &p_message) {
 	dock->set_global(true);
 	dock->set_closable(true);
 	dock->set_default_slot(EditorDock::DOCK_SLOT_RIGHT_BL);
+	dock->set_custom_minimum_size(Vector2(360, 0));
 	dock->add_child(box);
 
 	if (EditorDockManager::get_singleton()) {
@@ -202,6 +203,7 @@ void RityaAIPlugin::_create_dock() {
 	dock->set_global(true);
 	dock->set_closable(true);
 	dock->set_default_slot(EditorDock::DOCK_SLOT_RIGHT_BL);
+	dock->set_custom_minimum_size(Vector2(360, 0));
 	dock->add_child(control);
 
 	if (EditorDockManager::get_singleton()) {

@@ -27,7 +27,7 @@ func _build() -> void:
 	prompt.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	form.add_child(prompt)
 
-	var options_row: HBoxContainer = ui.hbox(10)
+	var options_row: HFlowContainer = ui.hflow(10)
 	options_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var seed_box: VBoxContainer = ui.vbox(4)
@@ -52,8 +52,7 @@ func _build() -> void:
 	options_row.add_child(budget_box)
 	form.add_child(options_row)
 
-	var layers := HBoxContainer.new()
-	layers.add_theme_constant_override("separation", 12)
+	var layers: HFlowContainer = ui.hflow(12)
 	for layer_name in ["Terrain", "Roads", "Buildings", "Trees"]:
 		var check := CheckBox.new()
 		check.text = layer_name

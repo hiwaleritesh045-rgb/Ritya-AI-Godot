@@ -1,6 +1,6 @@
 # Phase 2 Report — Module, UI Shell, Branding
 
-Status: implementation complete; engine compile + smoke test pending CI.
+Status: implementation complete; dock layout reworked for phone widths. Linux compile/smoke test and the Android artifact rebuild are pending CI.
 Base: Godot `4.7.2-stable` (`ed1daf0f`), branch `ritya-ai-studio`.
 
 ---
@@ -42,7 +42,7 @@ A five-tab dock implemented entirely in GDScript:
 
 All AI actions are intentionally disabled and labeled with the phase that enables them. The UI does not pretend to be functional.
 
-Design: dark cards, teal accent, container-based responsive layout, minimum width 340 px. Shared styles live in `ui/ui_kit.gd`; no `.tscn` or external font assets.
+Design: dark cards, teal accent, container-based responsive layout. The dock root is a `ScrollContainer` with a 360 px minimum width and 480 px minimum height; horizontal scrolling is disabled so content reflows instead of sliding off-screen. Single-line labels keep an 80 px minimum and ellipsize (`OVERRUN_TRIM_ELLIPSIS`); wrapped paragraphs keep a 120 px minimum. The header shows the full product name and a 44 px **Expand** button that opens the panel as a full-screen overlay with a **Close** button. The five tabs use a horizontally scrollable strip of 44 px touch buttons; the stock tab bar is hidden. Format chips and world layers use `HFlowContainer` so they wrap. Shared styles live in `ui/ui_kit.gd`; no `.tscn` or external font assets.
 
 ### Branding
 
@@ -59,18 +59,20 @@ Design: dark cards, teal accent, container-based responsive layout, minimum widt
 Environment: stock Godot `4.7.2-stable` ARM64 binary (official build), headless.
 
 ```
-RITYA_AI_TESTS: 22 checks passed
+RITYA_AI_TESTS: 64 checks passed
 ```
 
 Coverage:
 
 - every `.gd` file parses (including `reload()` verification),
 - bootstrap loads and instantiates from a cached path,
-- dock returns a `Control` and builds headlessly,
-- exactly five tabs with correct titles,
-- "Generate with AI" exists and is disabled,
-- "Test connection" exists and is disabled,
-- minimum dock width ≤ 420 px (actual: 340 px).
+- dock root is a `ScrollContainer` with horizontal scrolling disabled and a combined minimum width of at least 360 px (the native `EditorDock` also enforces 360 px),
+- exactly five tabs with correct titles; the stock tab bar is hidden,
+- the touch tab strip scrolls horizontally and every tab button is at least 44 px tall,
+- the product title and version label are single-line and use ellipsis,
+- **Expand** opens a full-screen overlay and **Close** removes it,
+- for requests of 280, 360, and 480 px, and for all five tabs: the dock keeps at least 360 px, every visible `Label` is at least 80 px wide, wrapped labels are at least 120 px and no narrower than their longest word, and single-line labels use ellipsis,
+- "Generate with AI" and "Test connection" exist and remain disabled.
 
 The C++ module cannot be compiled on the current device (no Clang/NDK). CI is the verification path.
 
@@ -80,24 +82,31 @@ The C++ module cannot be compiled on the current device (no Clang/NDK). CI is th
 
 | Workflow | Purpose |
 |---|---|
-| `ritya-gdscript.yml` | Downloads official Godot 4.7.2 and runs the 22 headless checks |
+| `ritya-gdscript.yml` | Downloads official Godot 4.7.2 and runs the 64 headless checks |
 | `ritya-linux.yml` | Builds the Linux editor with the module, runs headless editor smoke test, asserts `RITYA_AI: dock ready` |
+| `runner.yml` / `android_builds.yml` | Upstream aggregator restricted to static checks plus the Android ARM64 editor build; publishes the `android-editor` artifact |
 
 Smoke test also fails on `SCRIPT ERROR`, bundle load failures, or plugin fallback messages.
 
 ---
 
-## 4. Known limitations
+## 4. Android editor artifact
+
+The fork's upstream workflow now builds only the Android ARM64 editor. The APK is published as the `android-editor` artifact of the Android Builds run (with separate Horizon OS and PICO variants). An earlier Phase 2 artifact installed and launched on the test phone (landscape, roughly 2460×1080); the responsive dock rebuild must be verified on-device before Phase 3 starts.
+
+---
+
+## 5. Known limitations
 
 - Native plugin + embedded bundle is validated only after the CI Linux build succeeds.
-- The dock has no screenshots yet from a running native editor; the GDScript layout is tested headlessly.
-- Android build is Phase 9; this phase does not produce an APK.
+- The dock layout is verified headlessly at 280/360/480 px; no screenshot from a running native editor is stored in the repository.
+- The responsive dock fix still needs a fresh Android artifact and an on-device pass.
 - No provider settings persist yet; fields are disabled placeholders.
 - Editor splash is 1024×576; very small windows may clip it (Godot disables splash stretching).
 
 ---
 
-## 5. Next phase
+## 6. Next phase
 
 Phase 3 implements:
 

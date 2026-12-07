@@ -43,9 +43,26 @@ No engine source files were modified in Phase 1. `LICENSE.txt`, `COPYRIGHT.txt`,
 | `editor/gui/editor_about.cpp` | M | Adds Ritya copyright/unofficial-fork notice below Godot credits |
 | `.github/workflows/ritya-gdscript.yml` | A | Headless GDScript UI tests |
 | `.github/workflows/ritya-linux.yml` | A | Linux editor build + native plugin smoke test |
+| `.github/workflows/runner.yml` | M | Upstream aggregator runs static checks and the Android ARM64 editor build only |
+| `.github/workflows/android_builds.yml` | M | Android matrix restricted to the ARM64 editor; publishes the `android-editor` artifact |
 
 The AI controls are disabled placeholders in Phase 2. No provider, network, file-writing, or asset-generation code exists yet.
 
+---
+
+## Phase 2.1 — Phone dock layout fix
+
+Phone testing showed the fixed header and footer labels wrapping one character per line. The dock is now responsive:
+
+| Path | Type | Change |
+|---|---|---|
+| `modules/ritya_ai/addon/ui/ritya_dock.gd` | M | Scrollable root with 360 px minimum width, ellipsized header/footer labels, full-screen Expand/Close overlay, scrollable 44 px touch tab strip |
+| `modules/ritya_ai/addon/ui/ui_kit.gd` | M | 80 px minimum for single-line labels with ellipsis, 120 px minimum for wrapped paragraphs, `HFlowContainer` helper, 44 px buttons |
+| `modules/ritya_ai/addon/ui/tabs/model_studio_tab.gd` | M | Format chips wrap in a flow container |
+| `modules/ritya_ai/addon/ui/tabs/world_builder_tab.gd` | M | Seed/budget fields and layer toggles wrap in flow containers |
+| `modules/ritya_ai/addon/bootstrap.gd` | M | Fallback message keeps a readable minimum width |
+| `modules/ritya_ai/addon_tests/run_tests.gd` | M | 64 checks, including 280/360/480 px layout assertions for every tab |
+| `modules/ritya_ai/editor/ritya_ai_plugin.cpp` | M | `EditorDock` minimum width is 360 px |
 
 ---
 

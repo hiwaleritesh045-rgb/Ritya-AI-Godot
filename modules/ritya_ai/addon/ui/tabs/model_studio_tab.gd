@@ -47,7 +47,7 @@ func _build() -> void:
 	form.add_child(_field_label("PROMPT"))
 	form.add_child(prompt)
 
-	var formats: HBoxContainer = ui.hbox(6)
+	var formats: HFlowContainer = ui.hflow(6)
 	formats.add_child(ui.pill("GLB", ui.ACCENT))
 	formats.add_child(ui.pill("GLTF", ui.MUTED))
 	formats.add_child(ui.pill("OBJ", ui.MUTED))
