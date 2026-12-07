@@ -66,7 +66,7 @@ func _test_structure(dock: Control) -> void:
 	check(tabs != null, "workspace TabContainer exists")
 	if tabs != null:
 		check(tabs.get_tab_count() == 5, "five tabs are present")
-		check(not tabs.are_tabs_visible(), "built-in tab bar is hidden in favour of the touch strip")
+		check(not tabs.are_tabs_visible(), "built-in tab bar is hidden in favor of the touch strip")
 		var titles: Array[String] = []
 		for i in range(tabs.get_tab_count()):
 			titles.append(tabs.get_tab_title(i))
