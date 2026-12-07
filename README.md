@@ -35,7 +35,7 @@ Generated code, scenes, and assets are **previewed and applied only after explic
 | Phase | Description | Status |
 |---|---|---|
 | 1 | Clone, audit, architecture, roadmap, fork setup | ✅ Complete |
-| 2 | Ritya branding and editor UI shell | ⏳ Next |
+| 2 | Ritya branding and editor UI shell | 🔄 In progress (code + CI validation) |
 | 3 | AI provider and settings system | ⬜ Planned |
 | 4 | AI coding assistant + script editor actions | ⬜ Planned |
 | 5 | AI 3D Model Studio | ⬜ Planned |

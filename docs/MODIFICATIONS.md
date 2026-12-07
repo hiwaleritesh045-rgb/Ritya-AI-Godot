@@ -24,6 +24,31 @@ No engine source files were modified in Phase 1. `LICENSE.txt`, `COPYRIGHT.txt`,
 
 ---
 
+## Phase 2 — Module, dock UI, branding
+
+| Path | Type | Change |
+|---|---|---|
+| `modules/ritya_ai/config.py` | A | Module config; no external dependencies |
+| `modules/ritya_ai/SCsub` | A | Builds native plugin and embeds `addon/` at configure time |
+| `modules/ritya_ai/ritya_builders.py` | A | Generates `ritya_ai_bundle.gen.h` from the GDScript bundle |
+| `modules/ritya_ai/register_types.{h,cpp}` | A | Registers `RityaAIPlugin` at editor module init |
+| `modules/ritya_ai/editor/ritya_ai_plugin.{h,cpp}` | A | Extracts bundle, loads bootstrap, owns the dock |
+| `modules/ritya_ai/addon/**` | A | GDScript UI shell (dock, five tabs, theme kit, bootstrap) |
+| `modules/ritya_ai/addon_tests/**` | A | Headless test project and runner |
+| `modules/ritya_ai/branding/generate_splash.py` | A | Reproducible splash generator |
+| `main/splash_editor.png` | A | Ritya editor splash (upstream tag has none) |
+| `version.py` | M | Product name is now "Ritya AI Godot Studio"; short name and version unchanged |
+| `editor/themes/editor_theme_manager.cpp` | M | Adds "Ritya Dark" color preset |
+| `editor/settings/editor_settings.cpp` | M | Adds preset to the enum and makes it the default for fresh settings |
+| `editor/gui/editor_about.cpp` | M | Adds Ritya copyright/unofficial-fork notice below Godot credits |
+| `.github/workflows/ritya-gdscript.yml` | A | Headless GDScript UI tests |
+| `.github/workflows/ritya-linux.yml` | A | Linux editor build + native plugin smoke test |
+
+The AI controls are disabled placeholders in Phase 2. No provider, network, file-writing, or asset-generation code exists yet.
+
+
+---
+
 ## Planned engine touch points
 
 These are the only core files expected to change; each will be logged with the exact diff when implemented.

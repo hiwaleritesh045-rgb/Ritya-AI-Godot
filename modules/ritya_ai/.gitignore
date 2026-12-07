@@ -1,0 +1,6 @@
+# Generated at build time by SCsub.
+editor/ritya_ai_bundle.gen.h
+
+# Local test copy of the addon (run_tests copies it in).
+addon_tests/addon/
+addon_tests/.godot/

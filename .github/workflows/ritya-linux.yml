@@ -1,0 +1,80 @@
+name: Ritya Linux Editor Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ritya-ai-studio
+    paths:
+      - "modules/ritya_ai/**"
+      - "version.py"
+      - "main/splash_editor.png"
+      - "editor/gui/editor_about.cpp"
+      - "editor/themes/editor_theme_manager.cpp"
+      - "editor/settings/editor_settings.cpp"
+      - ".github/workflows/ritya-linux.yml"
+
+jobs:
+  build:
+    name: Build Linux editor + smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang lld pkg-config ccache \
+            libx11-dev libxcursor-dev libxinerama-dev libxi-dev libxrandr-dev \
+            libgl1-mesa-dev libglu1-mesa-dev libegl1-mesa-dev libfontconfig1-dev \
+            libdbus-1-dev libudev-dev libasound2-dev libpulse-dev libspeechd-dev \
+            libwayland-dev wayland-protocols libdecor-0-dev
+          python3 -m pip install --break-system-packages scons==4.10.1
+
+      - name: Restore SCons cache
+        uses: actions/cache@v4
+        with:
+          path: .scons_cache
+          key: ritya-linux-${{ github.sha }}
+          restore-keys: |
+            ritya-linux-
+
+      - name: Compile editor
+        run: |
+          scons platform=linuxbsd target=editor dev_mode=yes \
+            module_text_server_fb_enabled=yes \
+            cache_path="$PWD/.scons_cache" -j"$(nproc)"
+
+      - name: Headless smoke test (module + dock)
+        run: |
+          mkdir -p /tmp/ritya-smoke
+          cat > /tmp/ritya-smoke/project.godot <<'EOF'
+          config_version=5
+
+          [application]
+          config/name="Ritya Smoke Test"
+          EOF
+          set +e
+          ./bin/godot.linuxbsd.editor.x86_64 --headless --editor --path /tmp/ritya-smoke \
+            --quit-after 20 > /tmp/ritya-smoke/editor.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/ritya-smoke/editor.log
+          test $status -eq 0
+          grep -q "RITYA_AI: dock ready" /tmp/ritya-smoke/editor.log
+          if grep -qE "SCRIPT ERROR|Failed to load script|Ritya AI:.*failed|Ritya AI:.*invalid" /tmp/ritya-smoke/editor.log; then
+            echo "Ritya AI smoke test failed"
+            exit 1
+          fi
+          echo "Ritya AI dock initialized successfully."
+
+      - name: Upload smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ritya-linux-smoke-log
+          path: /tmp/ritya-smoke/editor.log
+          if-no-files-found: ignore

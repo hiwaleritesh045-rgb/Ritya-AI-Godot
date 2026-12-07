@@ -1,0 +1,43 @@
+name: Ritya GDScript Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ritya-ai-studio
+    paths:
+      - "modules/ritya_ai/addon/**"
+      - "modules/ritya_ai/addon_tests/**"
+      - ".github/workflows/ritya-gdscript.yml"
+  pull_request:
+    paths:
+      - "modules/ritya_ai/addon/**"
+      - "modules/ritya_ai/addon_tests/**"
+      - ".github/workflows/ritya-gdscript.yml"
+
+jobs:
+  test:
+    name: Headless UI and parsing tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download stock Godot 4.7.2
+        run: |
+          curl -fL --retry 3 -o godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          python3 - <<'EOF'
+          import zipfile
+          zipfile.ZipFile("godot.zip").extractall("godot-bin")
+          EOF
+          chmod +x godot-bin/Godot_v4.7.2-stable_linux.x86_64
+
+      - name: Run Ritya GDScript tests
+        run: |
+          cd modules/ritya_ai/addon_tests
+          rm -rf addon .godot
+          cp -r ../addon ./addon
+          ../../../godot-bin/Godot_v4.7.2-stable_linux.x86_64 \
+            --headless --path . --script res://run_tests.gd

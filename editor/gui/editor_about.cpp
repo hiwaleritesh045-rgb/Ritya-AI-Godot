@@ -58,7 +58,9 @@ void EditorAbout::_notification(int p_what) {
 		case NOTIFICATION_TRANSLATION_CHANGED: {
 			_about_text_label->set_text(
 					String(U"© 2014-present ") + TTR("Godot Engine contributors") + ".\n" +
-					String(U"© 2007-2014 Juan Linietsky, Ariel Manzur.\n"));
+					String(U"© 2007-2014 Juan Linietsky, Ariel Manzur.\n") +
+					String(U"© 2026 ") + TTR("Ritya AI Godot Studio contributors") + ".\n\n" +
+					TTR("Ritya AI Godot Studio is an unofficial, AI-augmented fork of the Godot Engine. It is not affiliated with or endorsed by the Godot Foundation."));
 
 			_project_manager_label->set_text(TTR("Project Manager", "Job Title"));
 

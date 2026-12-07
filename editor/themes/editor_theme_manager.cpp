@@ -348,6 +348,12 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 				preset_base_color = Color(0.9, 0.9, 0.9);
 				preset_contrast = light_contrast;
 				preset_icon_saturation = 1;
+			} else if (config.preset == "Ritya Dark") {
+				// Ritya AI branding: deep slate base with a teal accent.
+				preset_accent_color = Color(0.176, 0.831, 0.749);
+				preset_base_color = Color(0.055, 0.075, 0.096);
+				preset_contrast = 0.32;
+				preset_icon_saturation = 0.9;
 			} else if (config.preset == "Solarized (Dark)") {
 				preset_accent_color = Color(0.15, 0.55, 0.82);
 				preset_base_color = Color(0.03, 0.21, 0.26);

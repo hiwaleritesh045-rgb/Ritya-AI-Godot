@@ -1,0 +1,24 @@
+#!/usr/bin/env python
+from misc.utility.scons_hints import *
+
+import os
+
+Import("env")
+Import("env_modules")
+
+# Generated before compilation: embeds addon/ into the editor binary.
+import ritya_builders
+
+ritya_builders.generate_bundle(
+    os.path.join(Dir(".").abspath, "addon"),
+    os.path.join(Dir(".").abspath, "editor"),
+)
+
+env_ritya = env_modules.Clone()
+
+module_obj = []
+env_ritya.add_source_files(module_obj, "*.cpp")
+if env.editor_build:
+    env_ritya.add_source_files(module_obj, "editor/*.cpp")
+
+env.modules_sources += module_obj

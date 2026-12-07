@@ -1,0 +1,11 @@
+config_version=5
+
+[application]
+
+config/name="Ritya AI UI Tests"
+config/features=PackedStringArray("4.7")
+run/main_scene=""
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
