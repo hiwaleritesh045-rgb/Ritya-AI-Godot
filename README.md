@@ -22,7 +22,7 @@ Ritya AI Godot Studio adds a native **Ritya AI** workspace to Godot:
 | AI 3D Model Studio | Text-to-3D jobs through configurable external providers, preview, import, save into the project |
 | AI World Builder | Natural-language terrain, roads, buildings, vegetation, lighting, levels |
 | Create Game with AI | Project scaffolding, scenes, controllers, UI, camera, collision, lighting, playable prototype |
-| AI NPC System | Personalities, dialogue generation, pathfinding, offline fallback |
+| AI NPC System | Personalities, dialog generation, pathfinding, offline fallback |
 | Code Editor | AI actions alongside Godot's existing script editor, diff approval, error highlighting |
 | Android | ARM64 editor APK with Ritya branding, dark UI, AI settings, project management, export support |
 
@@ -115,7 +115,7 @@ The full staged plan, including risks and verification gates, is in [docs/ROADMA
 4. **Phase 4** — assistant chat, code generation/explanation, project context, diff approval
 5. **Phase 5** — job-based 3D generation providers, preview/import pipeline
 6. **Phase 6** — deterministic world generation with LLM planning
-7. **Phase 7** — game scaffolding, NPC tools, offline dialogue fallback
+7. **Phase 7** — game scaffolding, NPC tools, offline dialog fallback
 8. **Phase 8** — Android ARM64 build and device validation
 9. **Phase 9** — signed APK via GitHub Actions
 10. **Phase 10** — verified release, docs, changelog
@@ -138,7 +138,7 @@ Ritya code is MIT-licensed. By contributing you agree to license your changes un
 
 ---
 
-## Acknowledgements
+## Acknowledgments
 
 Godot Engine is created by Juan Linietsky, Ariel Manzur, and the Godot community. This project would not exist without their work. All upstream copyright notices and the MIT license remain in effect.
 

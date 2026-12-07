@@ -55,7 +55,7 @@ def generate_bundle(addon_dir, editor_dir):
         "",
         '#include "core/typedefs.h"',
         "",
-        "#define RITYA_BUNDLE_VERSION \"%s\"" % version,
+        '#define RITYA_BUNDLE_VERSION "%s"' % version,
         "",
         "struct RityaBundleFile {",
         "\tconst char *path;",

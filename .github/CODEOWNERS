@@ -286,6 +286,11 @@
 /thirdparty/                                  @godotengine/buildsystem
 /thirdparty/jolt_physics/                     @godotengine/buildsystem @godotengine/jolt-physics
 
+# Ritya AI Studio (fork-specific)
+
+/modules/ritya_ai/                            @hiwaleritesh045-rgb
+/docs/                                        @hiwaleritesh045-rgb
+
 # Buildsystem (After everything to catch all)
 
 /*.*                                          @godotengine/buildsystem
