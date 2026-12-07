@@ -44,13 +44,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # Gradle creates ~/.android/debug.keystore on first use. Without this cache
-      # every CI run gets a new debug key, so APKs cannot update each other.
+      # Gradle creates the debug keystore under ANDROID_USER_HOME. Keep it in the
+      # workspace and cache it so every CI run reuses the same signing key.
       - name: Cache Android debug keystore
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: ritya-android-debug-keystore-v1
+          path: ${{ github.workspace }}/.android/debug.keystore
+          key: ritya-android-debug-keystore-v2
 
       - name: Restore Godot build cache
         uses: ./.github/actions/godot-cache-restore
@@ -79,7 +79,10 @@ jobs:
 
       - name: Generate Godot templates
         if: matrix.target == 'template_debug'
+        env:
+          ANDROID_USER_HOME: ${{ github.workspace }}/.android
         run: |
+          mkdir -p "$ANDROID_USER_HOME"
           cd platform/android/java
           ./gradlew generateGodotTemplates
           cd ../../..
@@ -87,7 +90,10 @@ jobs:
 
       - name: Generate Godot editor
         if: matrix.target == 'editor'
+        env:
+          ANDROID_USER_HOME: ${{ github.workspace }}/.android
         run: |
+          mkdir -p "$ANDROID_USER_HOME"
           cd platform/android/java
           ./gradlew generateGodotEditor
           ./gradlew generateGodotHorizonOSEditor

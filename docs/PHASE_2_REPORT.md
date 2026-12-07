@@ -96,7 +96,7 @@ Last verified: run [`47767413853`](https://github.com/hiwaleritesh045-rgb/Ritya-
 
 The fork's upstream workflow now builds only the Android ARM64 editor. The APK is published as the `android-editor` artifact of the Android Builds run (with separate Horizon OS and PICO variants). The verified build from run `47767413853` (commit `8a9a0d7`) contains `android_editor-android-debug.apk`, 179,465,453 bytes. An earlier Phase 2 artifact installed and launched on the test phone (landscape, roughly 2460×1080); the responsive dock rebuild must be verified on-device before Phase 3 starts.
 
-Each CI run previously generated a fresh Android debug keystore, so APKs from different runs had different signers and could not update each other. The Android workflow now caches `~/.android/debug.keystore`; after the first cached-key build, all later builds keep the same debug signature.
+Each CI run previously generated a fresh Android debug keystore, so APKs from different runs had different signers and could not update each other. The Android workflow now sets `ANDROID_USER_HOME` to a workspace directory and caches that `debug.keystore`; after the first cached-key build, all later builds keep the same debug signature.
 
 ---
 
